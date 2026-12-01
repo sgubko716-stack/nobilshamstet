@@ -2,119 +2,44 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Для Леры</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <script src="https://telegram.org"></script>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; padding: 0;
-    background: linear-gradient(180deg, #1a1016 0%, #0f0a0d 100%);
-    color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
-  }
-  .header {
-    text-align: center;
-    padding: 40px 20px 10px;
-  }
-  .title {
-    font-size: 20px;
-    font-weight: 700;
-    color: #ff85a2;
-    letter-spacing: 0.5px;
-  }
-  .balance {
-    font-size: 56px;
-    font-weight: 800;
-    margin-top: 12px;
-    color: #ffffff;
-    text-shadow: 0 0 25px rgba(255, 77, 109, 0.5);
-  }
-  .main {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-  .dachshund-btn {
-    width: 250px;
-    height: 250px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #3d1c2b 0%, #1f0e16 70%);
-    border: 6px solid #ff4d6d;
-    box-shadow: 0 0 40px rgba(255, 77, 109, 0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 130px;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: transform 0.08s ease;
-  }
-  .dachshund-btn:active {
-    transform: scale(0.92);
-  }
-  .float-item {
-    position: absolute;
-    font-size: 28px;
-    font-weight: bold;
-    color: #ff4d6d;
-    pointer-events: none;
-    animation: floatUp 0.8s ease-out forwards;
-  }
-  @keyframes floatUp {
-    0% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(-100px) scale(1.2); }
-  }
+  body { margin:0; background:#140c10; color:#fff; font-family:sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; overflow:hidden; user-select:none; }
+  .t { font-size:22px; font-weight:bold; color:#ff85a2; margin-bottom:10px; text-align:center; padding:0 15px; }
+  .b { font-size:60px; font-weight:bold; margin-bottom:40px; }
+  #btn { width:240px; height:240px; border-radius:50%; background:#2e1420; border:6px solid #ff4d6d; display:flex; align-items:center; justify-content:center; font-size:120px; cursor:pointer; }
+  #btn:active { transform:scale(0.92); }
 </style>
 </head>
 <body>
-
-<div class="header">
-  <div class="title">Насколько я люблю Леру</div>
-  <div class="balance" id="balance">0</div>
-</div>
-
-<div class="main">
-  <div class="dachshund-btn" id="dachshund" onclick="handleTap(event)">🐕</div>
-</div>
-
+  <div class="t">Насколько я люблю Леру</div>
+  <div class="b" id="c">0</div>
+  <div id="btn">🐕</div>
 <script>
-  const tg = window.Telegram ? window.Telegram.WebApp : null;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-  }
+  let n = Number(localStorage.getItem('lera')) || 0;
+  const c = document.getElementById('c');
+  c.innerText = n;
 
-  let taps = Number(localStorage.getItem('lera_love_taps')) || 0;
-  const balanceEl = document.getElementById('balance');
-  balanceEl.innerText = taps;
-
-  function handleTap(e) {
-    taps += 1;
-    balanceEl.innerText = taps;
-    localStorage.setItem('lera_love_taps', taps);
-
-    if (tg && tg.HapticFeedback) {
-      tg.HapticFeedback.impactOccurred('light');
+  function sayPhrase() {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance('Я люблю Сашу');
+      msg.lang = 'ru-RU';
+      msg.rate = 1.05;
+      window.speechSynthesis.speak(msg);
     }
-
-    const x = e.clientX || (window.innerWidth / 2);
-    const y = e.clientY || (window.innerHeight / 2);
-    showFloat(x, y);
   }
 
-  function showFloat(x, y) {
-    const el = document.createElement('div');
-    el.className = 'float-item';
-    el.innerText = '+1 ❤️';
-    el.style.left = (x - 25) + 'px';
-    el.style.top = (y - 35) + 'px';
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 800);
-  }
+  document.getElementById('btn').onclick = function() {
+    n++;
+    c.innerText = n;
+    localStorage.setItem('lera', n);
+    sayPhrase();
+    if (window.Telegram && Telegram.WebApp.HapticFeedback) {
+      Telegram.WebApp.HapticFeedback.impactOccurred('light');
+    }
+  };
 </script>
 </body>
 </html>
