@@ -48,8 +48,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 125px;
+    font-size: 130px;
     cursor: pointer;
+    touch-action: manipulation;
     transition: transform 0.08s ease;
   }
   .dachshund-btn:active {
@@ -77,32 +78,33 @@
 </div>
 
 <div class="main">
-  <div class="dachshund-btn" id="dachshund">🌭</div>
+  <div class="dachshund-btn" id="dachshund" onclick="handleTap(event)">🐕</div>
 </div>
 
 <script>
-  const tg = window.Telegram.WebApp;
-  tg.ready();
-  tg.expand();
-
-  // Вместо хот-дога ставим милую таксу (если на телефоне поддерживается эмодзи 🐕)
-  document.getElementById('dachshund').innerText = '🐕';
+  const tg = window.Telegram ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
 
   let taps = Number(localStorage.getItem('lera_love_taps')) || 0;
   const balanceEl = document.getElementById('balance');
   balanceEl.innerText = taps;
 
-  document.getElementById('dachshund').addEventListener('pointerdown', (e) => {
+  function handleTap(e) {
     taps += 1;
     balanceEl.innerText = taps;
     localStorage.setItem('lera_love_taps', taps);
 
-    if (tg.HapticFeedback) {
+    if (tg && tg.HapticFeedback) {
       tg.HapticFeedback.impactOccurred('light');
     }
 
-    showFloat(e.clientX, e.clientY);
-  });
+    const x = e.clientX || (window.innerWidth / 2);
+    const y = e.clientY || (window.innerHeight / 2);
+    showFloat(x, y);
+  }
 
   function showFloat(x, y) {
     const el = document.createElement('div');
