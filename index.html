@@ -16,26 +16,19 @@
   <div class="t">Насколько я люблю Леру</div>
   <div class="b" id="c">0</div>
   <div id="btn">🐕</div>
+  <audio id="voice" src="2026-12-01-202148_191294.mp3" preload="auto"></audio>
 <script>
   let n = Number(localStorage.getItem('lera')) || 0;
   const c = document.getElementById('c');
+  const voice = document.getElementById('voice');
   c.innerText = n;
-
-  function sayPhrase() {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const msg = new SpeechSynthesisUtterance('Я люблю Сашу');
-      msg.lang = 'ru-RU';
-      msg.rate = 1.05;
-      window.speechSynthesis.speak(msg);
-    }
-  }
 
   document.getElementById('btn').onclick = function() {
     n++;
     c.innerText = n;
     localStorage.setItem('lera', n);
-    sayPhrase();
+    voice.currentTime = 0;
+    voice.play().catch(function(){});
     if (window.Telegram && Telegram.WebApp.HapticFeedback) {
       Telegram.WebApp.HapticFeedback.impactOccurred('light');
     }
